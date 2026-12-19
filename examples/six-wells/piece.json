@@ -1,0 +1,26 @@
+{
+ "title": "Dig six wells with one shovel",
+ "width": 1440, "height": 2560, "fps": 30, "ss": 1.5,
+ "hook": "Why is nothing done?",
+ "accent": "#ff3355", "warm": "#f6dfc2",
+ "act1": [
+  { "line": "dig", "shot": "wide", "key": ["six"] },
+  { "line": "scoop", "shot": "close", "key": ["scoop"] },
+  { "line": "noon", "shot": "top", "key": ["hole"] },
+  { "line": "busy", "shot": "medium", "key": ["busy,"] },
+  { "line": "pivot", "shot": "behind", "key": ["digging"], "role": "pivot" }
+ ],
+ "act2": [
+  { "line": "name", "role": "name", "type": "name", "key": ["holes."], "icon": "row", "state": "walk" },
+  { "line": "ask1", "role": "proof", "fig": "type", "figX": -110, "prop": "desk", "text": [ { "t": "You start the report.", "style": "head" }, { "t": "Ping.", "style": "big", "at": "ping" } ], "bubbles": [ { "t": "got a sec?", "at": "ping", "accent": true } ] },
+  { "line": "ask2", "role": "proof", "fig": "type", "figX": -110, "prop": "desk", "text": [ { "t": "You find your place.", "style": "head" }, { "t": "Ping.", "style": "big", "at": "ping" } ], "bubbles": [ { "t": "got a sec?" }, { "t": "quick call?", "at": "ping", "accent": true } ] },
+  { "line": "ask3", "role": "proof", "fig": "type", "figX": -110, "prop": "desk", "text": [ { "t": "You almost finish.", "style": "head" }, { "t": "Ping.", "style": "big", "at": "ping" }, { "t": "...again.", "style": "sub", "at": "again" } ], "bubbles": [ { "t": "got a sec?" }, { "t": "quick call?" }, { "t": "seen my email?", "at": "ping", "accent": true } ] },
+  { "line": "tie", "role": "tie", "tone": "red", "icon": "row", "state": "walk", "text": [ { "t": "And every ping", "style": "head" }, { "t": "is another walk", "style": "subAccent", "at": "another" } ] },
+  { "line": "fact", "role": "fact", "grid": { "cols": 10, "rows": 1, "on": 4, "at": "forty", "lift": 170, "size": 72 }, "text": [ { "t": "Up to 40%", "style": "big", "at": "forty", "px": 132 }, { "t": "of your productive time", "style": "small", "at": "productive" } ], "cite": [ "David Meyer, quoted by the APA, 2006", "an estimate, not a measured average" ] },
+  { "line": "push", "role": "push", "icon": "row", "state": "walk", "chip": { "label": "night", "from": 1, "to": 9 }, "text": [ { "t": "So you stay later,", "style": "head" }, { "t": "night after night.", "style": "subAccent", "at": "night" } ] },
+  { "line": "stop", "role": "stop", "icon": "row", "state": "stay", "text": [ { "t": "Then one day", "style": "head" }, { "t": "you pick one.", "style": "bigInk", "at": "pick", "px": 104 }, { "t": "and stay.", "style": "sub", "at": "stay" } ] },
+  { "line": "water", "role": "result", "tone": "red", "icon": "row", "state": "water", "text": [ { "t": "And by lunch,", "style": "head" }, { "t": "you hit water.", "style": "big", "at": "hit", "px": 112 } ] },
+  { "line": "turn", "role": "turn", "tone": "warm", "icon": "row", "state": "done", "text": [ { "t": "You were never slow.", "style": "head" }, { "t": "just everywhere.", "style": "sub", "at": "just" } ] },
+  { "line": "cta", "role": "ask", "tone": "warm", "icon": "row", "state": "done", "text": [ { "t": "How many holes", "style": "head" }, { "t": "are you digging?", "style": "bigInk", "at": "are", "px": 96 } ] }
+ ]
+}

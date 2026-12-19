@@ -1,0 +1,18 @@
+{ "lead": 0.12, "tail": 1.0, "lines": [
+ { "id": "dig", "text": "Dig six wells with one shovel.", "after": 0.18 },
+ { "id": "scoop", "text": "One scoop here, then walk to the next.", "after": 0.18 },
+ { "id": "noon", "text": "By noon, every hole is ankle deep.", "after": 0.18 },
+ { "id": "busy", "text": "And you look busy, so nobody asks.", "after": 0.22 },
+ { "id": "pivot", "text": "The digging was never the hard part.", "after": 0.3 },
+ { "id": "name", "text": "Most busy days are just walking between holes.", "after": 0.3 },
+ { "id": "ask1", "text": "You start the report. Ping.", "after": 0.15 },
+ { "id": "ask2", "text": "You find your place. Ping.", "after": 0.15 },
+ { "id": "ask3", "text": "You almost finish. Ping. Again.", "after": 0.25 },
+ { "id": "tie", "text": "And every ping is another walk to another hole.", "after": 0.25 },
+ { "id": "fact", "text": "One researcher estimates that switching tasks can eat up to forty percent of your productive time.", "after": 0.3 },
+ { "id": "push", "text": "So you stay later, night after night.", "after": 0.3 },
+ { "id": "stop", "text": "Then one day you pick one hole, and stay.", "after": 0.45 },
+ { "id": "water", "text": "And by lunch, you hit water.", "after": 0.35 },
+ { "id": "turn", "text": "You were never slow. You were just everywhere.", "after": 0.3 },
+ { "id": "cta", "text": "How many holes are you digging right now?" }
+] }
