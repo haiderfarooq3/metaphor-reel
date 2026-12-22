@@ -14,7 +14,7 @@ function tone(t0, dur, midi, amp, o = {}) { const a = o.attack ?? 0.02, r = o.re
     const v = (Math.sin(2 * Math.PI * f * t) + (o.h2 ?? 0.25) * Math.sin(4 * Math.PI * f * t + 0.3) + (o.h3 ?? 0.08) * Math.sin(6 * Math.PI * f * t)) * env * amp; if (s0 + i >= 0) { Lb[s0 + i] += v * (1 - pan) * 0.5; Rb[s0 + i] += v * (1 + pan) * 0.5; } } }
 const root = P.scoreRoot ?? 57; // A3
 for (const b of beats) {
-  if (b.silence || b.type === 'stop') continue; // the one deliberate silence
+  if (b.silence || b.role === 'stop' || b.type === 'stop') continue; // the one deliberate silence (pieces mark it with role)
   const dur = b.t1 - b.t0, warm = b.tone === 'warm', chord = b.act === 1 || warm ? [0, 4, 7, 11] : b.tone === 'red' ? [0, 3, 6, 10] : [0, 3, 7, 10], base = b.act === 1 ? root : warm ? root - 2 : root - 5;
   chord.forEach((c, i) => tone(b.t0, dur, base + c - 12, 0.09, { attack: 0.25, release: 0.5, pan: (i - 1.5) * 0.3, h2: 0.18 }));
   tone(b.t0, dur, base - 24, 0.14, { attack: 0.1, release: 0.4, h2: 0.4 });
