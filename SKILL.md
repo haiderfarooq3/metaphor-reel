@@ -19,7 +19,7 @@ Run everything through the CLI (`PR` = `node <skill>/bin/metaphor-reel.mjs`):
 PR doctor                      every dependency, with the fix for anything missing
 PR new <piece-dir>             copy the example piece (six-wells) to start from
 PR lint <piece>                copy and beat rules. Must say 0 FAIL before you voice anything
-PR voice <piece>               one Kokoro take per line, word times from whisper.cpp
+PR voice <piece>               one take per line (the narrator, Phonon), word times from whisper.cpp
 PR still <piece> shots s.jpg   a contact sheet, one frame per beat. Look at it
 PR check <piece> [out.mp4]     one command, ends in CHECK: PASS or CHECK: FAIL. With the .mp4 it checks the file too
 PR export <piece> out.mp4      checks the piece, renders 1440x2560 at -14 LUFS, checks the file, saves .srt + a contact sheet
@@ -139,6 +139,14 @@ Act 2 (black stage, faint stars, one spotlight, thin floor line, white glowing l
    shot for `beat.shot`. `icons` holds the line drawings for the stage: each gets `env` (`ctx`, `glow`, `line`, `fig`,
    `POSES`, `FLOOR`, `U`, `t`, `u`, `state`, `ink`, `accent`, `F` = the figure's hands and head).
 5. `sources.md`: the two links and an honest note about the fact.
+
+### The voice
+
+No Phonon yet? `PR voice --setup` installs it once (free, Python 3.9 or newer).
+
+- **The narrator** is Phonon, a small voice model that runs on the CPU and reads English only. The default here is `Preston` at speed 1.12: low and steady, so the plain words of Act 2 land. Others: `Miles` (drops low and comes back up: stories, twists, how things work), `Juniper` (a warm woman's voice: gentle and personal stories), `Sterling` (a showman: old newsreels, ads), `Micah` (bright and quick: light, funny videos). Pick one with `--voice`, or put `"voice": "Juniper"` at the top of script.json; a line can have its own `"voice"` and `"speed"`.
+- **One line again:** `--only id1` keeps the voice of the lines around it, and `--seed 2` gives another reading. Put `"seed": 2` on that line in script.json to keep that reading when the whole script is read again.
+- **Kokoro** still reads when a script or `--voice` names a Kokoro voice (`am_michael`, `af_heart`, `bm_george` ...), with `--engine kokoro`, when a line isn't in English (Kokoro then reads it with English sounds), and when Phonon isn't installed.
 
 ## 6. Check before anything is shown or uploaded
 
