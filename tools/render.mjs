@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
 import { mix } from './mix.mjs';
 import { qaVideo, checkSources, findSources, printRows, plain } from './qa.mjs';
+import { checkWords, strings, quoted, postTexts } from './words.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(SKILL, 'package.json'));
@@ -53,6 +54,10 @@ async function check(video) {
   if (!V) add('voice', false, 'no voice.json: run metaphor-reel voice first');
   else { const stale = (S?.lines ?? []).filter((l) => plain(l.text) !== plain(V.lines.find((v) => v.id === l.id)?.text ?? '')).map((l) => l.id); add('voice', !stale.length, stale.length ? `the script changed after the voice was made (line ${stale.join(', ')}): run metaphor-reel voice again` : `${V.lines.length} lines, the script word for word`); }
   add('sources', ...Object.values(checkSources(findSources(video && path.dirname(video), PIECE_DIR), { facts: PIECE.facts })));
+  // words: gambling, betting and crypto never, names of games only with "allow" in piece.json (tools/words.mjs)
+  const story = (() => { try { return fs.readFileSync(path.join(PIECE_DIR, 'story.js'), 'utf8'); } catch { return ''; } })();
+  add('words', ...Object.values(checkWords([...(S?.lines ?? []).map((l) => [`line ${l.id}`, l.text]), ...strings(PIECE).map(([k, t]) => [`piece.json (${k})`, t]), ['story.js (a sign or a prop)', quoted(story)]], PIECE.allow)));
+  if (video) { const posts = postTexts(path.dirname(video)); if (posts.length) add('post texts', ...Object.values(checkWords(posts, PIECE.allow))); }
   if (V) {
     const E = await start(), page = await E.open(), meta = await page.evaluate(() => window.TIMELINE), W = meta.width, H = meta.height, issues = new Set(); let n = 0;
     // Shorts safe zone: top 8%, bottom 20%, 5% sides, and the button column on the right of the lower half

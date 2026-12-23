@@ -144,10 +144,13 @@ Act 2 (black stage, faint stars, one spotlight, thin floor line, white glowing l
 
 1. `PR lint <piece>` prints `0 FAIL`. It checks the hook, the word counts, "you" share, the role order, the three
    proofs and their refrain, the hedge and citation on the fact, the warm turn, the closing question, accent use, text
-   load and banned topics.
+   load, and the words: nothing about gambling, betting or crypto, in English or Urdu, betting sites included. That can
+   never be allowed: use other words. A game's name (Roblox, Minecraft, Fortnite) fails too, unless the piece is really
+   about it: `"allow": ["Minecraft"]` in piece.json. The list is `tools/words.mjs`.
 2. `PR still <piece> shots sheet.jpg`. Read the sheet at phone size with the sound off: does frame 1 show the flaw, can
    every stage beat be read in under a second, is the Act 1 object recognisable as line art?
 3. `PR export <piece> out.mp4` does the rest: it checks the piece first (lint, the voice against the script, `sources.md`,
+   the words, also in `title.txt`, `description.txt`, `caption.txt`, `tags.txt` and `pinned-comment.txt` next to the video,
    safe zones, overlaps, crisp frames, act share) and stops if anything fails, then renders, then checks the finished file
    (size, frame rate, length, black and frozen frames, -14 LUFS, true peak under -1 dBTP, clean start and end, clicks,
    captions against the script) and saves `out-sheet.jpg` next to it. The last line is `CHECK: PASS` or `CHECK: FAIL`

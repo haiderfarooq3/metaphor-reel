@@ -8,8 +8,8 @@ spoken word.
 
 - Copy formulas for all 16 beats, a flow template and a beat-by-beat visual map (see `SKILL.md`)
 - `lint`: checks the script and beats against the rules before you record anything
-- `check`: one PASS or FAIL for the script rules, sources, safe zones, overlaps, crisp frames, and for the finished file its
-  size, length, black and frozen frames, loudness, captions and a contact sheet
+- `check`: one PASS or FAIL for the script rules, sources, words (no gambling, betting or crypto), safe zones, overlaps,
+  crisp frames, and for the finished file its size, length, black and frozen frames, loudness, captions and a contact sheet
 - three.js for the picture act, Canvas 2D for the stage, Kokoro for the voice, whisper.cpp for word timing, a synthesized
   bed, ffmpeg for the encode. No paid APIs, no stock footage, no downloaded art or music
 

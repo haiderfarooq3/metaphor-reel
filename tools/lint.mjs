@@ -3,6 +3,7 @@
 // It checks the script against the format's rules (hook, picture act, naming line, three proofs, one cited fact,
 // stop, turn, question) and the piece against the visual rules (one text idea a beat, accent used once a beat).
 import fs from 'node:fs'; import path from 'node:path';
+import { checkWords, strings } from './words.mjs';
 const ROOT = path.resolve(process.argv[2] || '.');
 const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'piece.json'), 'utf8')), S = JSON.parse(fs.readFileSync(path.join(ROOT, 'voice', 'script.json'), 'utf8'));
 const src = fs.existsSync(path.join(ROOT, 'sources.md')) ? fs.readFileSync(path.join(ROOT, 'sources.md'), 'utf8') : '';
@@ -21,7 +22,8 @@ const long = sentences.filter((s) => words(s).length > 16); if (long.length > 1)
 if (/\b(I|I'm|I've|my|we|our)\b/.test(all)) F('first person found (I, my, we, our). The whole script speaks to "you"');
 const youLines = S.lines.filter((l) => /\byou(r|'re)?\b/i.test(l.text)).length; if (youLines / S.lines.length < 0.45) F(`"you" is in ${youLines} of ${S.lines.length} lines; it should be in at least 45%`);
 if (/\b(was|were|had|did)\b/i.test(a1.filter((b) => b.role !== 'pivot').map((b) => L[b.line].text).join(' '))) Wn('past tense in the picture act; keep Act 1 in the present');
-const ban = /\b(gambl|casino|lotter|betting|bet on|crypto|bitcoin|nft|memecoin|subscribe|follow me|link in bio|game.?changer|unlock|delve|journey)\b/i.exec(all); if (ban) F(`banned word or topic: "${ban[0]}"`);
+const w = checkWords([...S.lines.map((l) => [`line ${l.id}`, l.text]), ...strings(P).map(([k, t]) => [`piece.json ${k}`, t])], P.allow); if (!w.ok) F(w.detail);
+const ban = /\b(subscribe|follow me|link in bio|game.?changer|unlock|delve|journey)\b/i.exec(all); if (ban) F(`banned word or topic: "${ban[0]}"`);
 if (/[\u2014\u2013]/.test(all + JSON.stringify(P))) F('em or en dash found; use a full stop or a comma');
 // hook
 const h = L[a1[0]?.line]?.text ?? '', hw = words(h);
