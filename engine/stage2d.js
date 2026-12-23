@@ -56,9 +56,9 @@ export function makeStage(ctx, W, H, P, story) {
     return lines.map((L) => ({ words: L, width: L.length ? L[L.length - 1].x + L[L.length - 1].w : 0 }));
   }
   const STYLES = {
-    head: { weight: 800, px: 74, color: INK, caps: true }, headAccent: { weight: 800, px: 74, color: 'accent', caps: true, glow: true },
-    big: { weight: 800, px: 150, color: 'accent', caps: true, glow: true }, bigInk: { weight: 800, px: 122, color: INK, caps: true },
-    sub: { weight: 700, px: 50, color: INK }, subAccent: { weight: 800, px: 54, color: 'accent', caps: true, glow: true }, small: { weight: 700, px: 40, color: INK, caps: true }
+    head: { weight: 800, px: 82, color: INK, caps: true }, headAccent: { weight: 800, px: 82, color: 'accent', caps: true, glow: true },
+    big: { weight: 800, px: 162, color: 'accent', caps: true, glow: true }, bigInk: { weight: 800, px: 132, color: INK, caps: true },
+    sub: { weight: 700, px: 56, color: INK }, subAccent: { weight: 800, px: 60, color: 'accent', caps: true, glow: true }, small: { weight: 700, px: 44, color: INK, caps: true }
   };
 
   // when does a text element (or one of its words) appear? `at` names a spoken word of the line ("ping", "ping#2").
@@ -68,6 +68,7 @@ export function makeStage(ctx, W, H, P, story) {
     return null;
   }
 
+  const motes = Array.from({ length: 34 }, () => [rnd(), rnd(), 0.7 + rnd() * 1.6, 0.05 + rnd() * 0.13, rnd() * 6]);
   function background(tone, warmK, spot, t) {
     ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, W, H);
     if (tone === 'red') { const g = ctx.createRadialGradient(CX, H * 0.42, 0, CX, H * 0.42, H * 0.6); g.addColorStop(0, 'rgba(150,10,35,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -78,7 +79,17 @@ export function makeStage(ctx, W, H, P, story) {
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(CX - 95 * U, 0); ctx.lineTo(CX + 95 * U, 0); ctx.lineTo(CX + 400 * U, FLOOR); ctx.lineTo(CX - 400 * U, FLOOR); ctx.closePath(); ctx.fill();
       const p = ctx.createRadialGradient(CX, FLOOR, 0, CX, FLOOR, 420 * U); p.addColorStop(0, `rgba(255,255,255,${0.16 * spot})`); p.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.save(); ctx.translate(0, FLOOR); ctx.scale(1, 0.22); ctx.translate(0, -FLOOR); ctx.fillStyle = p; ctx.beginPath(); ctx.arc(CX, FLOOR, 420 * U, 0, 6.3); ctx.fill(); ctx.restore();
+      const fl = ctx.createLinearGradient(0, FLOOR, 0, FLOOR + 330 * U); fl.addColorStop(0, `rgba(255,255,255,${0.055 * spot})`); fl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fl; ctx.fillRect(0, FLOOR, W, 330 * U);
+      for (const [mx, my, r, a, ph] of motes) { const k = (my + t * 0.013) % 1, y = FLOOR * (1 - k), half = (95 + 305 * (y / FLOOR)) * U, x = CX + (mx - 0.5) * 2 * half * 0.92 + 9 * U * Math.sin(t * 0.7 + ph); ctx.fillStyle = `rgba(255,250,235,${a * spot * Math.sin(Math.PI * k)})`; ctx.beginPath(); ctx.arc(x, y, r * U, 0, 6.3); ctx.fill(); }
     }
+  }
+
+  let mirror = null;
+  function reflect(k = 0.2, h = Math.round(H * 0.13)) {
+    if (!mirror) { mirror = document.createElement('canvas'); mirror.width = W; mirror.height = h; }
+    const g = mirror.getContext('2d'); g.globalCompositeOperation = 'copy'; g.save(); g.translate(0, h); g.scale(1, -1); g.drawImage(ctx.canvas, 0, FLOOR - h, W, h, 0, 0, W, h); g.restore();
+    g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, 0, h); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, W, h);
+    ctx.save(); ctx.globalAlpha = k; ctx.globalCompositeOperation = 'lighter'; ctx.filter = `blur(${Math.round(4 * U)}px)`; ctx.drawImage(mirror, 0, FLOOR + 5 * U); ctx.restore();
   }
 
   // one Act 2 beat. b = piece beat, L = its voice line, t = seconds, prev = the beat before (for tone fades)
@@ -97,7 +108,7 @@ export function makeStage(ctx, W, H, P, story) {
     const anyBigShown = els.some((e) => /^big/.test(e.style ?? '') && e.at && (wordTime(L, e.at) ?? 1e9) <= t);
     if (b.type === 'name') {
       // the naming sentence: left aligned, sentence case, builds word by word, key words in the accent colour
-      const px = (P.namePx ?? 100) * U, words = L.words.map((w) => ({ text: w.w, t0: w.t0, key: (b.key ?? []).some((k) => norm(k) === norm(w.w)) }));
+      const px = (P.namePx ?? 112) * U, words = L.words.map((w) => ({ text: w.w, t0: w.t0, key: (b.key ?? []).some((k) => norm(k) === norm(w.w)) }));
       const lines = wrap(words, 800, px, W * 0.78); let y = H * 0.2;
       for (const ln of lines) { for (const w of ln.words) { if (w.t0 > t) continue; const a = ease((t - w.t0) / 0.12); ctx.save(); ctx.globalAlpha = a; ctx.font = font(800, px); ctx.textBaseline = 'alphabetic'; ctx.fillStyle = w.key ? accent : ink; if (w.key) { ctx.shadowColor = accent; ctx.shadowBlur = 26 * U; } ctx.fillText(w.text, W * 0.1 + w.x, y + (1 - a) * 14 * U); ctx.restore(); }
         boxes.push({ kind: 'name', text: ln.words.map((w) => w.text).join(' '), x: W * 0.1, y: y - px, w: ln.width, h: px * 1.2 }); y += px * 1.32; }
@@ -128,6 +139,7 @@ export function makeStage(ctx, W, H, P, story) {
 
     // ---- the figure, its prop, and the story's own line drawings
     const env = { ctx, t, local, u, W, H, U, FLOOR, CX, ink, accent, glow, line, fig, POSES, ease, clamp, L, wordTime: (k) => wordTime(L, k), state: b.state, beat: b };
+    const push = 1 + (b.push ?? 0.03) * ease(u); ctx.save(); ctx.translate(CX, FLOOR); ctx.scale(push, push); ctx.translate(-CX, -FLOOR);
     if (b.grid) {
       const { cols = 10, rows = 1, on = 0, size = 64 } = b.grid, s = size * U, gap = s * 0.34, gw = cols * s + (cols - 1) * gap, gy = FLOOR - (b.grid.lift ?? 250) * U - rows * (s + gap);
       const tOn = b.grid.at ? (wordTime(L, b.grid.at) ?? L.t0) : L.t0;
@@ -138,11 +150,13 @@ export function makeStage(ctx, W, H, P, story) {
     if (b.fig) { const pose = (POSES[b.fig] ?? POSES.stand)(t); F = fig(CX + (b.figX ?? 0) * U, pose, { color: ink, s: b.figS ?? 1.9, dir: b.figDir ?? 1 }); env.F = F; }
     if (b.prop && story.icons?.[b.prop]) story.icons[b.prop](env);
     if (b.icon && story.icons?.[b.icon]) story.icons[b.icon](env);
+    ctx.restore(); if (spotNow && b.reflect !== false && !b.cite) reflect(); ctx.save(); ctx.translate(CX, FLOOR); ctx.scale(push, push); ctx.translate(-CX, -FLOOR);
     if (b.bubbles && F) {
       b.bubbles.forEach((bb, i) => { const tb = bb.at ? (wordTime(L, bb.at) ?? L.t0) : L.t0 + i * 0.3; if (t < tb) return; const a = ease((t - tb) / 0.14), px = 40 * U; ctx.font = font(700, px); const tw = ctx.measureText(bb.t).width, bw = tw + 44 * U, bh = px * 1.7, x = F.head[0] + 105 * U, y = F.head[1] - 195 * U + i * bh * 1.25 - (1 - a) * 12 * U, c = bb.accent ? accent : ink;
-        ctx.save(); ctx.globalAlpha = a; glow(c, 3.5 * U, 12 * U, () => { ctx.beginPath(); ctx.roundRect(x, y, bw, bh, bh / 2); ctx.stroke(); }); ctx.fillStyle = c; ctx.textBaseline = 'middle'; ctx.fillText(bb.t, x + 20 * U, y + bh / 2 + 2 * U); ctx.restore();
-        boxes.push({ kind: 'bubble', text: bb.t, x, y, w: bw, h: bh }); });
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0a0a0d'; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, bh / 2); ctx.fill(); glow(c, 3.5 * U, 12 * U, () => { ctx.beginPath(); ctx.roundRect(x, y, bw, bh, bh / 2); ctx.stroke(); }); ctx.fillStyle = c; ctx.textBaseline = 'middle'; ctx.fillText(bb.t, x + 20 * U, y + bh / 2 + 2 * U); ctx.restore();
+        boxes.push({ kind: 'bubble', text: bb.t, x: CX + (x - CX) * push, y: FLOOR + (y - FLOOR) * push, w: bw * push, h: bh * push }); });
     }
+    ctx.restore();
     if (b.chip) { const n = b.chip.from != null ? Math.round(b.chip.from + (b.chip.to - b.chip.from) * ease(u * 1.15)) : null, label = b.chip.label, px = 30 * U, w = 150 * U, h = 150 * U, x = CX + (b.chip.x ?? 230) * U, y = FLOOR - (b.chip.lift ?? 420) * U;
       glow(ink, 4 * U, 12 * U, () => { ctx.beginPath(); ctx.roundRect(x, y, w, h, 18 * U); ctx.stroke(); }); ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(x, y, w, 44 * U, [18 * U, 18 * U, 0, 0]); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(800, px * 0.8); ctx.fillText(label.toUpperCase(), x + w / 2, y + 24 * U); ctx.font = font(800, px * 2.3); ctx.fillStyle = ink; if (n != null) ctx.fillText(String(n), x + w / 2, y + 100 * U); ctx.textAlign = 'left';

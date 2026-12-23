@@ -25,6 +25,9 @@ const boxes = [];
 const norm = (w) => String(w).toLowerCase().replace(/[^a-z0-9%]/g, '');
 const ease = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
 
+// the size that keeps a line inside maxW
+const fit = (text, px, maxW) => { ctx.save(); ctx.font = `800 ${Math.round(px)}px Poppins, Arial, sans-serif`; const w = ctx.measureText(text).width; ctx.restore(); return w > maxW ? (px * maxW) / w : px; };
+
 function outlined(text, x, y, px, fill, align = 'center') {
   ctx.save(); ctx.font = `800 ${Math.round(px)}px Poppins, Arial, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 14 * U; ctx.shadowOffsetY = 5 * U;
@@ -35,15 +38,16 @@ function outlined(text, x, y, px, fill, align = 'center') {
 
 function drawAct1(b, t) {
   const u = (t - b.t0) / (b.t1 - b.t0);
+  kit.setMood(b.mood ?? (b.role === 'pivot' ? 'tired' : 'strain'));
   act1(t, b, Math.min(1, Math.max(0, u)));
   kit.render();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(kit.canvas, 0, 0, W, H);
   // the hook label: the viewer's own question, top left, for the whole act
-  if (P.hook) { const px = (P.hookPx ?? 58) * U, w = outlined(P.hook.toUpperCase(), W * 0.07, H * 0.115, px, '#ffffff', 'left'); boxes.push({ kind: 'hook', text: P.hook, x: W * 0.07, y: H * 0.115 - px, w, h: px * 1.2 }); }
+  if (P.hook) { const px = fit(P.hook.toUpperCase(), (P.hookPx ?? 78) * U, W * 0.86), w = outlined(P.hook.toUpperCase(), W * 0.07, H * 0.115, px, '#ffffff', 'left'); boxes.push({ kind: 'hook', text: P.hook, x: W * 0.07, y: H * 0.115 - px, w, h: px * 1.2 }); }
   // captions: one word at a time, on its spoken time; the picture noun of the line in the accent colour
   let cur = null; for (const w of b.L.words) if (w.t0 <= t + 0.02) cur = w;
-  if (cur) { const a = ease((t - cur.t0) / 0.09), px = (P.captionPx ?? 104) * U * (1 + 0.14 * (1 - a)), key = (b.key ?? []).some((k) => norm(k) === norm(cur.w));
+  if (cur) { const a = ease((t - cur.t0) / 0.09), px = fit(cur.w, (P.captionPx ?? 118) * U, W * 0.72) * (1 + 0.14 * (1 - a)), key = (b.key ?? []).some((k) => norm(k) === norm(cur.w));
     const text = cur.w.replace(/[.,]$/, (m) => m), w = outlined(text, W / 2, H * 0.735, px, key ? (P.accent ?? '#ff3355') : '#ffffff'); boxes.push({ kind: 'caption', text, x: W / 2 - w / 2, y: H * 0.735 - px, w, h: px * 1.2 }); }
 }
 

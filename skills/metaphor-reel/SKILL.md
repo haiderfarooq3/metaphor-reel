@@ -21,8 +21,8 @@ PR new <piece-dir>             copy the example piece (six-wells) to start from
 PR lint <piece>                copy and beat rules. Must say 0 FAIL before you voice anything
 PR voice <piece>               one Kokoro take per line, word times from whisper.cpp
 PR still <piece> shots s.jpg   a contact sheet, one frame per beat. Look at it
-PR check <piece>               size, safe zones, overlaps, crisp frames, act share. Must be all PASS
-PR export <piece> out.mp4      1440x2560 H.264, voice + synthesized bed at about -14 LUFS, captions.srt
+PR check <piece> [out.mp4]     one command, ends in CHECK: PASS or CHECK: FAIL. With the .mp4 it checks the file too
+PR export <piece> out.mp4      checks the piece, renders 1440x2560 at -14 LUFS, checks the file, saves .srt + a contact sheet
 ```
 
 A piece is four files: `voice/script.json` (the lines), `piece.json` (the beats), `story.js` (the 3D picture and the line
@@ -65,8 +65,9 @@ Second person, present tense, 90 to 135 words, 8.5 words a sentence or fewer, no
 | 15 | Turn | The kind verdict. The viewer was not the problem. | 9 or fewer |
 | 16 | Ask | A question the viewer can answer in a comment, in the picture's words. | 9 or fewer |
 
-The hook label (`piece.hook`) is a second, tiny hook: the viewer's own question in 4 words or fewer, shown top left for
-all of Act 1 ("Why is nothing done?").
+The hook label (`piece.hook`) is a second hook: the viewer's own question in 4 words or fewer, shown top left for
+all of Act 1 ("Why is nothing done?"). It is 78 px on a 1080-wide frame and shrinks to fit the width
+(`hookPx`), the captions are 118 px (`captionPx`).
 
 Honesty rules. The picture is a metaphor and is never presented as a fact. The one fact needs two sources in
 `sources.md`, a hedge in the line and a citation on screen. If the number is somebody's estimate, the screen says so. No
@@ -103,6 +104,8 @@ Act 1 (bright daylight toy world, saturated colour, soft shadow, no haze):
 - Captions: one word on screen at a time, on its spoken time, centre, 73% down, heavy white with a dark outline. Only the
   picture noun of each line takes the accent colour (`key`).
 - Each shot has one slow move (`kit.shot(from, to, u)`). Keep the person 35% to 70% of the frame height, except the top shot.
+- Faces show the feeling: `strain` while the picture hurts, `tired` on the pivot. Set `"mood"` on a beat (`calm`, `happy`,
+  `strain`, `tired`, `sad`, `wow`) or in a pose (`pose({ ..., mood: 'wow' })`) to change it. Show the face at least once in the act.
 
 Act 2 (black stage, faint stars, one spotlight, thin floor line, white glowing line art, one accent colour):
 
@@ -144,9 +147,12 @@ Act 2 (black stage, faint stars, one spotlight, thin floor line, white glowing l
    load and banned topics.
 2. `PR still <piece> shots sheet.jpg`. Read the sheet at phone size with the sound off: does frame 1 show the flaw, can
    every stage beat be read in under a second, is the Act 1 object recognisable as line art?
-3. `PR check <piece>` prints PASS on size (1440x2560), text (safe zones, no overlaps), crisp (edge contrast and tonal
-   range on every beat) and act 1 share.
-4. After export: about -14 LUFS, true peak under -1 dB, and the bed is silent on the stop beat.
+3. `PR export <piece> out.mp4` does the rest: it checks the piece first (lint, the voice against the script, `sources.md`,
+   safe zones, overlaps, crisp frames, act share) and stops if anything fails, then renders, then checks the finished file
+   (size, frame rate, length, black and frozen frames, -14 LUFS, true peak under -1 dBTP, clean start and end, clicks,
+   captions against the script) and saves `out-sheet.jpg` next to it. The last line is `CHECK: PASS` or `CHECK: FAIL`
+   (exit code 0 or 1). `PR check <piece> out.mp4` runs the same check on its own. `--force` renders a piece that fails.
+4. Look at `out-sheet.jpg` before you call it done.
 
 ## Avoid
 

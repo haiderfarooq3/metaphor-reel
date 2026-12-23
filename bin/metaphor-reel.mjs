@@ -6,8 +6,8 @@
 //   metaphor-reel lint <piece>                 copy and beat rules (run before the voice; must say 0 FAIL)
 //   metaphor-reel voice <piece> [--voice am_michael] [--speed 1.12]
 //   metaphor-reel still <piece> <t1,t2|shots> <out.jpg> [--scale 0.25] [--cols 8]
-//   metaphor-reel check <piece>                size, safe zones, overlaps, crisp frames, act share (must be all PASS)
-//   metaphor-reel export <piece> [out.mp4]     1440x2560 H.264 + AAC at about -14 LUFS, captions.srt
+//   metaphor-reel check <piece> [video.mp4]    ends in CHECK: PASS or CHECK: FAIL (exit code 0 or 1); with a video, the file too
+//   metaphor-reel export <piece> [out.mp4]     check, then 1440x2560 H.264 + AAC at -14 LUFS, .srt, contact sheet, check of the file
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -41,5 +41,5 @@ switch (cmd) {
   case 'voice': { const piece = path.resolve(rest[0]); let s = run(KOKORO_PY, [path.join(T, 'kokoro_lines.py'), piece, '--voice', opt('voice', 'am_michael'), '--speed', opt('speed', '1.12'), ...(opt('only', null) ? ['--only', opt('only')] : [])]); if (s) process.exit(s);
     s = node('voice.mjs', [piece]); if (s) process.exit(s); process.exit(node('align.mjs', [piece])); }
   case 'still': case 'check': case 'export': process.exit(node('render.mjs', [cmd, ...rest]));
-  default: console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).join('\n'));
+  default: console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 10).join('\n'));
 }
