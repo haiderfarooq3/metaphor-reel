@@ -50,3 +50,5 @@ The narrator is [Phonon](https://huggingface.co/gradium/phonon-31m-en), a small 
 Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voice/script.json`. The older Kokoro voices still work: name one (`--voice am_michael`) or add `--engine kokoro`. A script that already names a Kokoro voice keeps it. A line that isn't in English goes to Kokoro too, which reads it with English sounds.
 
 MIT licensed. See `NOTICE.md` for the open source projects it uses.
+
+Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=metaphor-reel#start).
